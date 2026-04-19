@@ -1,0 +1,91 @@
+;; --- Variables & Pollers ---
+(defpoll time :interval "1s" "date '+%H:%M:%S'")
+(defpoll running_apps :interval "1s" "~/.config/eww/scripts/get_running_apps.sh")
+(defpoll wifi_networks :interval "10s" "~/.config/eww/scripts/wifi_list.sh")
+
+(defvar edit_reveal false)
+(defvar view_reveal false)
+(defvar wifi_reveal false)
+(defvar osd_vol 50)
+(defvar osd_bright 50)
+
+;; --- Main Top Bar Window ---
+(defwindow topbar
+  :monitor 0
+  :geometry (geometry :x "0%" :y "0%" :width "3840px" :height "60px" :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  :namespace "topbar"
+  (centerbox :class "bar" :orientation "h"
+    (left_modules)
+    (center_modules)
+    (right_modules)))
+
+;; --- Modules ---
+(defwidget left_modules []
+  (box :class "left-modules" :orientation "h" :space-evenly false :halign "start"
+    (button :class "arch-logo" :onclick "wofi --show drun --location top_left --yoffset 60 &" "󰣇")
+    
+    (eventbox :onhover "eww update edit_reveal=true" :onhoverlost "eww update edit_reveal=false"
+      (box :orientation "v" :space-evenly false :class "dropdown-container"
+        (button :class "menu-label" "Edit")
+        (revealer :transition "slidedown" :reveal edit_reveal
+          (box :orientation "v" :class "dropdown-menu"
+            (button :class "dropdown-item" :onclick "~/.config/eww/scripts/labwc_ctrl.sh force-quit" "Force Quit")
+            (button :class "dropdown-item" :onclick "~/.config/eww/scripts/labwc_ctrl.sh quit" "Quit")
+            (button :class "dropdown-item" :onclick "wtype -M ctrl -k x -m ctrl" "Cut")
+            (button :class "dropdown-item" :onclick "wtype -M ctrl -k c -m ctrl" "Copy")
+            (button :class "dropdown-item" :onclick "wtype -M ctrl -k v -m ctrl" "Paste")
+          ))))
+          
+    (eventbox :onhover "eww update view_reveal=true" :onhoverlost "eww update view_reveal=false"
+      (box :orientation "v" :space-evenly false :class "dropdown-container"
+        (button :class "menu-label" "View")
+        (revealer :transition "slidedown" :reveal view_reveal
+          (box :orientation "v" :class "dropdown-menu"
+            (button :class "dropdown-item" :onclick "~/.config/eww/scripts/labwc_ctrl.sh show-all" "Show All")
+            (button :class "dropdown-item" :onclick "~/.config/eww/scripts/labwc_ctrl.sh desktop" "Desktop")
+          ))))))
+
+(defwidget center_modules []
+  (box :class "center-modules" :orientation "h" :space-evenly false :halign "center"
+    (box :class "pinned-apps" :orientation "h" :space-evenly false
+      (button :class "dock-icon" :onclick "firefox &" "")
+      (button :class "dock-icon" :onclick "foot &" "")
+      (button :class "dock-icon" :onclick "pcmanfm &" "")
+    )
+    (label :class "pipe-separator" :text "|")
+    (literal :content running_apps)))
+
+(defwidget right_modules []
+  (box :class "right-modules" :orientation "h" :space-evenly false :halign "end"
+    (button :class "sys-icon" :onclick "~/.config/eww/scripts/audio_menu.sh &" "󰕾")
+    (button :class "sys-icon" :onclick "~/.config/eww/scripts/bt_menu.sh &" "")
+    
+    (box :orientation "v" :space-evenly false :class "dropdown-container"
+      (button :class "sys-icon" :onclick "eww update wifi_reveal=${!wifi_reveal}" "󰤨")
+      (revealer :transition "slidedown" :reveal wifi_reveal
+        (box :orientation "v" :class "dropdown-menu"
+          (literal :content wifi_networks))))
+          
+    (button :class "clock" :onclick "eww open --toggle calendar_win" time)))
+
+;; --- Popups & OSDs ---
+(defwindow calendar_win
+  :monitor 0
+  :geometry (geometry :x "1%" :y "65px" :width "400px" :height "300px" :anchor "top right")
+  :stacking "fg"
+  (box :class "calendar-box"
+    (calendar :class "cal" :show-details true :show-heading true :day "${formattime(EWW_TIME, '%d')}" :month "${formattime(EWW_TIME, '%m')}" :year "${formattime(EWW_TIME, '%Y')}")))
+
+(defwindow volume_osd
+  :monitor 0 :geometry (geometry :x "0%" :y "100px" :width "400px" :height "80px" :anchor "bottom center") :stacking "overlay" :namespace "osd"
+  (box :class "osd-container" :orientation "h" :space-evenly false
+    (label :class "osd-icon" :text "󰕾")
+    (scale :class "osd-bar" :value osd_vol :max 101 :min 0 :active false)))
+
+(defwindow bright_osd
+  :monitor 0 :geometry (geometry :x "0%" :y "100px" :width "400px" :height "80px" :anchor "bottom center") :stacking "overlay" :namespace "osd"
+  (box :class "osd-container" :orientation "h" :space-evenly false
+    (label :class "osd-icon" :text "󰃠")
+    (scale :class "osd-bar" :value osd_bright :max 101 :min 0 :active false)))

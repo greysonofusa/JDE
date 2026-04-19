@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<labwc_config>
+  <core>
+    <xwayland>true</xwayland>
+  </core>
+
+  <keyboard>
+    <default />
+    <keybind key="W-Return"><action name="Execute" command="foot" /></keybind>
+    <keybind key="W-Space"><action name="Execute" command="wofi --show drun" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="pcmanfm" /></keybind>
+    <keybind key="W-b"><action name="Execute" command="firefox" /></keybind>
+
+    <keybind key="A-F4"><action name="Close" /></keybind>
+    <keybind key="W-S-q"><action name="Kill" /></keybind>
+    <keybind key="W-d"><action name="ShowDesktop" /></keybind>
+    <keybind key="W-S-d"><action name="UnShowDesktop" /></keybind>
+
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="~/.config/eww/scripts/vol_osd.sh 5%+" /></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="~/.config/eww/scripts/vol_osd.sh 5%-" /></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" /></keybind>
+    
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="~/.config/eww/scripts/bright_osd.sh 5%+" /></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="~/.config/eww/scripts/bright_osd.sh 5%-" /></keybind>
+  </keyboard>
+
+  <theme>
+    <name>Clearlooks</name>
+    <cornerRadius>8</cornerRadius>
+    <font name="JetBrainsMono Nerd Font" size="12" />
+  </theme>
+</labwc_config>
